@@ -11,3 +11,18 @@ HSL_MAP_PUBLISHER_PROD_URL = os.getenv("HSL_MAP_PUBLISHER_PROD_URL", "https://ka
 
 HSL_MAP_PUBLISHER_USER = os.getenv("HSL_MAP_PUBLISHER_USER", "")
 HSL_MAP_PUBLISHER_PASSWORD = os.getenv("HSL_MAP_PUBLISHER_PASSWORD", "")
+
+# Material type configurations
+# Used by Generate And Download Material For Material Type keyword
+MATERIAL_CONFIG = {
+    "stop_posters": {
+        "id": "stop_posters",
+        "name": "Pysäkkijuliste",
+        "results_dir": "results/stop_posters",
+    },
+    "timetables": {
+        "id": "timetables",
+        "name": "Aikataulu",
+        "results_dir": "results/timetables",
+    }
+}
