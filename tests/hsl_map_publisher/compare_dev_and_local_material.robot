@@ -8,7 +8,7 @@ ${location}    1010107
 
 *** Test Cases ***
 Compare Dev and Local Material
-    [Tags]    local
+    [Tags]    local    dev-local    comparison
     [Teardown]    Logout On Teardown
     Login To HSL Map Publisher Dev
     Create List And Generate Material    location=${location}    type=Reference    template=Testiautomaatio
@@ -20,11 +20,7 @@ Compare Dev and Local Material
 
     ${file1}=    Set Variable    results/${location}-Reference.pdf
     ${file2}=    Set Variable    results/${location}-Candidate.pdf
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=text
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=structure
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=images
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=fonts
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=signatures
+    Compare Pdf Documents With All Checks    ${file1}    ${file2}
 
 Generate Local Material
     [Tags]    local
@@ -41,12 +37,7 @@ Generate Dev Material
     Logout From HSL Map Publisher
 
 Just Compare Files
-    [Tags]    local
+    [Tags]    local    dev-local
     ${file1}=    Set Variable    results/${location}-Reference.pdf
     ${file2}=    Set Variable    results/${location}-Candidate.pdf
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=text
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=structure
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=images
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=fonts
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=signatures
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=metadata
+    Compare Pdf Documents With All Checks    ${file1}    ${file2}    include_metadata=True

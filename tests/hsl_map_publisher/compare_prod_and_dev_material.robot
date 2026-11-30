@@ -8,7 +8,7 @@ ${location}    1010107
 
 *** Test Cases ***
 Compare Prod and Dev Material
-    [Tags]    ci
+    [Tags]    ci    prod-dev    comparison
     [Teardown]    Logout On Teardown
     Login To HSL Map Publisher Prod
     Create List And Generate Material    location=${location}    type=Reference    template=Default
@@ -20,8 +20,4 @@ Compare Prod and Dev Material
 
     ${file1}=    Set Variable    results/${location}-Reference.pdf
     ${file2}=    Set Variable    results/${location}-Candidate.pdf
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=text
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=structure
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=images
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=fonts
-    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=signatures
+    Compare Pdf Documents With All Checks    ${file1}    ${file2}

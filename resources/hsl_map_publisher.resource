@@ -4,6 +4,9 @@ Library    DateTime
 Library    OperatingSystem
 Variables  variables.py
 
+*** Variables ***
+${HSL_MAP_PUBLISHER_LOGIN_URL}    ${EMPTY}
+
 *** Keywords ***
 Get List Filename
     ${date}=    Get Current Date    result_format=%Y-%m-%d
@@ -164,7 +167,20 @@ Handle Generation Failure
     Click    [data-cy="${list_file}-show"]
     Take Screenshot
     Click    [data-cy="build-details-close-button"]
-    
+
+Compare Pdf Documents With All Checks
+    [Arguments]    ${file1}    ${file2}    ${include_metadata}=${False}
+    [Documentation]    Compare two PDF documents across all dimensions: text, structure, images, fonts, and signatures.
+    ...    Set include_metadata=True to also compare metadata.
+    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=text
+    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=structure
+    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=images
+    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=fonts
+    Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=signatures
+    IF    ${include_metadata}
+        Run Keyword And Continue On Failure    Compare Pdf Documents    ${file1}    ${file2}    compare=metadata
+    END
+
 
 
 
