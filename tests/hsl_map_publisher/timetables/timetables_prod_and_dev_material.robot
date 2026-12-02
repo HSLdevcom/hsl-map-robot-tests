@@ -1,0 +1,21 @@
+*** Settings ***
+Library    Browser
+Resource    ../../../resources/hsl_map_publisher.resource
+
+*** Variables ***
+${location}    1010107
+${MATERIAL_TYPE}    timetables
+
+*** Test Cases ***
+Compare Prod and Dev Material
+    [Tags]    ci    prod-dev    comparison
+    [Teardown]    Logout On Teardown
+    Login To HSL Map Publisher Prod
+    Create List And Generate Material    type=${MATERIAL_TYPE}    location=${location}    template=Default    environment=prod
+    Logout From HSL Map Publisher
+    
+    Login To HSL Map Publisher Dev
+    Create List And Generate Material    type=${MATERIAL_TYPE}    location=${location}    template=Testiautomaatio    environment=dev
+    Logout From HSL Map Publisher
+
+    Compare Material    type=${MATERIAL_TYPE}    env1=prod    env2=dev

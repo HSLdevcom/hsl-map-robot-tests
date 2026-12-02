@@ -5,6 +5,15 @@ Use the VS Code environment when you are writing, editing, and debugging Robot F
 
 The Docker environment is designed for executing tests in a clean, reproducible container that matches CI behavior.
 
+# Documentation
+For information on test patterns and best practices, see [docs/DOCUMENTATION_INDEX.md](docs/DOCUMENTATION_INDEX.md) for a navigation guide, or:
+
+- **Quick Start:** [Pattern Quick Reference](docs/PATTERN_QUICK_REFERENCE.md) — 2-minute overview and test template
+- **How-To Guide:** [Keyword Usage Pattern](docs/KEYWORD_USAGE_PATTERN.md) — How to use the standard keyword pattern
+- **Deep Dive:** [Complete Pattern Guide](docs/COMPLETE_PATTERN_GUIDE.md) — Comprehensive production reference
+- **Analysis:** [Test Pattern Analysis](docs/TEST_PATTERN_ANALYSIS.md) — Structure breakdown and flow diagrams
+- **Refactoring Details:** [Refactoring Summary](docs/REFACTORING_SUMMARY.md) — Before/after and benefits
+
 # Getting Started
 This setup requires **Python 3** to run Robot Framework and related tools.
 Make sure Python 3 is installed and available in your system PATH.
