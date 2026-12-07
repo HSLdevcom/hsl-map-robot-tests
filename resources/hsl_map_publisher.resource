@@ -67,8 +67,7 @@ Get Material Config
 Get Listname
     [Arguments]    ${type}=stop_posters
     [Documentation]    Generates listname with material type
-    ${date}=    Get Current Date    result_format=%Y-%m-%d
-    ${filename}=    Set Variable    testautomation-${type}-${date}
+    ${filename}=    Set Variable    testautomation-${type}
     RETURN    ${filename}
 
 Create List
@@ -76,6 +75,9 @@ Create List
     [Documentation]    Creates a list for specified material type
     ${list}=    Get Listname    ${type}
     TRY
+        Wait For Elements State    [data-cy="generate"]    visible    timeout=10s
+        Log    Found generate button, clicking it    INFO
+        Click    [data-cy="generate"]
         Wait For Elements State    [data-cy="create-build"]    visible    timeout=10s
         Log    Found create-build button, clicking it    INFO
         Click    [data-cy="create-build"]
@@ -109,13 +111,14 @@ Delete List
         Fail    Failed to delete list for material type '${type}': ${list}
     END
 
-Generate And Download Material
-    [Arguments]    ${type}=stop_posters    ${location}=1010107    ${template}=Default    ${environment}=prod
-    [Documentation]    Generates and downloads material PDF for specified material type
+Generate Material
+    [Arguments]    ${type}=stop_posters    ${stop_ids}=${EMPTY}    ${template}=Default
+    [Documentation]    Generates material for the specified material type. ${stop_ids} can be a single stop ID or a list of stop IDs.
     ${list}=    Get Listname    ${type}
     ${config}=    Get Material Config    ${type}
-    ${results_dir}=    Evaluate    ${config}.get('results_dir', 'results')
     ${type_selector}=    Evaluate    ${config}.get('name', 'name')
+    
+    ${stop_ids_list}=    Evaluate    ${stop_ids} if isinstance(${stop_ids}, list) else [${stop_ids}]
     TRY
         Log    Opening template selector for material type: ${type}    INFO
         Wait For Elements State    [data-cy="template"]    visible    timeout=10s
@@ -149,9 +152,11 @@ Generate And Download Material
         Wait For Elements State    [data-cy="${type_selector}"]    visible    timeout=10s
         Click    [data-cy="${type_selector}"]
 
-        Log    Selecting location: ${location}    INFO
-        Wait For Elements State    [data-cy="${location}"]    visible    timeout=10s
-        Click    [data-cy="${location}"]
+        Log    Selecting stops: ${stop_ids_list}    INFO
+        FOR    ${stop_id}    IN    @{stop_ids_list}
+            Wait For Elements State    [data-cy="${stop_id}"]    visible    timeout=10s
+            Click    [data-cy="${stop_id}"]
+        END
 
         Log    Clicking final generate button    INFO
         Wait For Elements State    [data-cy="generate-button"]    visible    timeout=10s
@@ -161,9 +166,10 @@ Generate And Download Material
         Wait For Elements State    [data-cy="list"]    visible    timeout=10s
         Click    [data-cy="list"]
 
-        Log    Waiting for material generation to complete (timeout: 5min)    INFO
-        Wait For Elements State    [data-cy="${list}"] >> xpath=ancestor::div[1]/following-sibling::div >> text=/1 \/ 1 sivua generoitu|epäonnistunut/    visible    timeout=5min
-        ${status_text}=    Get Text    [data-cy="${list}"] >> xpath=ancestor::div[1]/following-sibling::div >> text=/1 \/ 1 sivua generoitu|epäonnistunut/
+        ${expected_pages}=    Evaluate    len(${stop_ids_list})
+        Log    Waiting for material generation to complete for ${expected_pages} stop(s) (timeout: 5min)    INFO
+        Wait For Elements State    [data-cy="${list}"] >> xpath=ancestor::div[1]/following-sibling::div[1] >> text=/${expected_pages} \\/ ${expected_pages} sivua generoitu|epäonnistunut/    visible    timeout=5min
+        ${status_text}=    Get Text    [data-cy="${list}"] >> xpath=ancestor::div[1]/following-sibling::div[1]
         
         IF    'epäonnistunut' in '''${status_text}'''
             Handle Generation Failure    ${list}
@@ -173,7 +179,14 @@ Generate And Download Material
         Take Screenshot
         Fail    Failed to generate material for ${type} template ${template}: ${list}
     END
-    
+
+Download Material
+    [Arguments]    ${type}=stop_posters    ${environment}=prod
+    [Documentation]    Downloads generated material PDF for specified material type
+    ${list}=    Get Listname    ${type}
+    ${config}=    Get Material Config    ${type}
+    ${results_dir}=    Evaluate    ${config}.get('results_dir', 'results')
+
     Log    Downloading material PDF    INFO
     ${download_promise}=    Promise To Wait For Download
     Click    [data-cy="${list}-show"] >> xpath=following-sibling::div >> button
@@ -190,13 +203,6 @@ Handle Generation Failure
     Click    [data-cy="${list}-show"]
     Take Screenshot
     Click    [data-cy="build-details-close-button"]
-
-Create List And Generate Material
-    [Arguments]    ${type}=stop_posters    ${location}=1010107    ${template}=Testiautomaatio    ${environment}=prod
-    [Documentation]    Creates list, generates material, and downloads PDF for specified material type
-    Create List    ${type}
-    Generate And Download Material    type=${type}    location=${location}    template=${template}    environment=${environment}    
-    [Teardown]    Delete List    ${type}
 
 Compare Material
     [Arguments]    ${type}    ${env1}    ${env2}    ${include_metadata}=${False}
